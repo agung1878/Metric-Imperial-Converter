@@ -4,108 +4,132 @@ const ConvertHandler = require('../controllers/convertHandler.js');
 
 let convertHandler = new ConvertHandler();
 
-suite('Unit Tests', function(){
+suite('Unit Tests', function () {
 
-  suite('Function convertHandler.getNum(input)', function() {
-    
-    test('Whole number input', function(done) {
-      assert.equal(convertHandler.getNum('32L'), 32);
-      done();
-    });
-    
-    test('Decimal input', function(done) {
-      assert.equal(convertHandler.getNum('3.2L'), 3.2);
-      done();
-    });
-    
-    test('Fractional input', function(done) {
-      assert.equal(convertHandler.getNum('1/2L'), 0.5);
-      done();
-    });
-    
-    test('Fractional input with a decimal', function(done) {
-      assert.equal(convertHandler.getNum('5.4/3L'), 1.8);
-      done();
-    });
-    
-    test('Invalid double fraction', function(done) {
-      assert.equal(convertHandler.getNum('3/2/3L'), 'invalid number');
-      done();
-    });
-    
-    test('No numerical input (default to 1)', function(done) {
-      assert.equal(convertHandler.getNum('L'), 1);
-      done();
-    });
-  });
+    suite('Function convertHandler.getNum(input)', function () {
 
-  suite('Function convertHandler.getUnit(input)', function() {
-    
-    test('For each valid input unit', function(done) {
-      let input = ['gal', 'l', 'mi', 'km', 'lbs', 'kg', 'GAL', 'L', 'MI', 'KM', 'LBS', 'KG'];
-      input.forEach(function(ele) {
-        assert.equal(convertHandler.getUnit(ele), ele === 'l' || ele === 'L' ? 'L' : ele.toLowerCase());
-      });
-      done();
-    });
-    
-    test('Invalid input unit', function(done) {
-      assert.equal(convertHandler.getUnit('34kilograms'), 'invalid unit');
-      done();
-    });
-  });
+        test('Whole number input', function (done) {
+            let input = '32L';
+            assert.equal(convertHandler.getNum(input), 32);
+            done();
+        });
 
-  suite('Function convertHandler.getReturnUnit(initUnit)', function() {
-    test('Proper return unit for each valid input unit', function(done) {
-      let input = ['gal', 'L', 'mi', 'km', 'lbs', 'kg'];
-      let expect = ['L', 'gal', 'km', 'mi', 'kg', 'lbs'];
-      input.forEach(function(ele, i) {
-        assert.equal(convertHandler.getReturnUnit(ele), expect[i]);
-      });
-      done();
-    });
-  });
+        test('Decimal number input', function (done) {
+            let input = '3.2L';
+            assert.equal(convertHandler.getNum(input), 3.2);
+            done();
+        });
 
-  suite('Function convertHandler.spellOutUnit(unit)', function() {
-    test('Proper spelled-out string for each valid input unit', function(done) {
-      let input = ['gal', 'L', 'mi', 'km', 'lbs', 'kg'];
-      let expect = ['gallons', 'liters', 'miles', 'kilometers', 'pounds', 'kilograms'];
-      input.forEach(function(ele, i) {
-        assert.equal(convertHandler.spellOutUnit(ele), expect[i]);
-      });
-      done();
-    });
-  });
+        test('Fractional input', function (done) {
+            let input = '1/2L';
+            assert.equal(convertHandler.getNum(input), 0.5);
+            done();
+        });
 
-  suite('Function convertHandler.convert(num, unit)', function() {
-    test('gal to L', function(done) {
-      assert.approximately(convertHandler.convert(5, 'gal'), 18.92705, 0.1);
-      done();
+        test('Fractional input with a decimal', function (done) {
+            let input = '2.5/5L';
+            assert.equal(convertHandler.getNum(input), 0.5);
+            done();
+        });
+
+        test('Invalid input (double fraction)', function (done) {
+            let input = '3/2/3L';
+            assert.equal(convertHandler.getNum(input), 'invalid number');
+            done();
+        });
+
+        test('Default to 1 when no numerical input is provided', function (done) {
+            let input = 'L';
+            assert.equal(convertHandler.getNum(input), 1);
+            done();
+        });
+
     });
-    
-    test('L to gal', function(done) {
-      assert.approximately(convertHandler.convert(5, 'L'), 1.32086, 0.1);
-      done();
+
+    suite('Function convertHandler.getUnit(input)', function () {
+
+        test('For each valid unit inputs', function (done) {
+            let input = ['gal', 'l', 'mi', 'km', 'lbs', 'kg', 'GAL', 'L', 'MI', 'KM', 'LBS', 'KG'];
+            let output = ['gal', 'L', 'mi', 'km', 'lbs', 'kg', 'gal', 'L', 'mi', 'km', 'lbs', 'kg'];
+            input.forEach(function (ele, index) {
+                assert.equal(convertHandler.getUnit(ele), output[index]);
+            });
+            done();
+        });
+
+        test('Unknown unit input', function (done) {
+            assert.equal(convertHandler.getUnit('34kilograms'), 'invalid unit');
+            done();
+        });
+
     });
-    
-    test('mi to km', function(done) {
-      assert.approximately(convertHandler.convert(5, 'mi'), 8.0467, 0.1);
-      done();
+
+    suite('Function convertHandler.getReturnUnit(initUnit)', function () {
+        test('For each valid unit inputs', function (done) {
+            let input = ['gal', 'L', 'mi', 'km', 'lbs', 'kg'];
+            let expect = ['L', 'gal', 'km', 'mi', 'kg', 'lbs'];
+            input.forEach(function (ele, i) {
+                assert.equal(convertHandler.getReturnUnit(ele), expect[i]);
+            });
+            done();
+        });
     });
-    
-    test('km to mi', function(done) {
-      assert.approximately(convertHandler.convert(5, 'km'), 3.10686, 0.1);
-      done();
+
+    suite('Function convertHandler.spellOutUnit(unit)', function () {
+        test('For each valid unit inputs', function (done) {
+            let input = ['gal', 'L', 'mi', 'km', 'lbs', 'kg'];
+            let expect = ['gallons', 'liters', 'miles', 'kilometers', 'pounds', 'kilograms'];
+            input.forEach(function (ele, i) {
+                assert.equal(convertHandler.spellOutUnit(ele), expect[i]);
+            });
+            done();
+        });
     });
-    
-    test('lbs to kg', function(done) {
-      assert.approximately(convertHandler.convert(5, 'lbs'), 2.26796, 0.1);
-      done();
+
+    suite('Function convertHandler.convert(num, unit)', function () {
+
+        test('Gal to L', function (done) {
+            let input = [5, 'gal'];
+            let expected = 18.92705;
+            assert.approximately(convertHandler.convert(input[0], input[1]), expected, 0.1);
+            done();
+        });
+
+        test('L to Gal', function (done) {
+            let input = [5, 'L'];
+            let expected = 1.32086;
+            assert.approximately(convertHandler.convert(input[0], input[1]), expected, 0.1);
+            done();
+        });
+
+        test('Mi to Km', function (done) {
+            let input = [5, 'mi'];
+            let expected = 8.0467;
+            assert.approximately(convertHandler.convert(input[0], input[1]), expected, 0.1);
+            done();
+        });
+
+        test('Km to Mi', function (done) {
+            let input = [5, 'km'];
+            let expected = 3.10686;
+            assert.approximately(convertHandler.convert(input[0], input[1]), expected, 0.1);
+            done();
+        });
+
+        test('Lbs to Kg', function (done) {
+            let input = [5, 'lbs'];
+            let expected = 2.26796;
+            assert.approximately(convertHandler.convert(input[0], input[1]), expected, 0.1);
+            done();
+        });
+
+        test('Kg to Lbs', function (done) {
+            let input = [5, 'kg'];
+            let expected = 11.02312;
+            assert.approximately(convertHandler.convert(input[0], input[1]), expected, 0.1);
+            done();
+        });
+
     });
-    
-    test('kg to lbs', function(done) {
-      assert.approximately(convertHandler.convert(5, 'kg'), 11.02312, 0.1);
-      done();
-    });
-  });
+
 });
